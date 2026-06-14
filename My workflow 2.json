@@ -1,0 +1,123 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Ask any question ?",
+        "formDescription": "Ask any question we will try to answer by emailing you. Thank You",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name?"
+            },
+            {
+              "fieldLabel": "E-mai address ",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Question ? (English only)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "84a5fbd3-2f75-477c-ae4f-366af7718457",
+      "name": "On form submission",
+      "webhookId": "573673ea-0a30-4fbc-8567-f971cd2e37a4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"meta-llama/llama-3.1-8b-instruct\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Answer this question: {{ $('On form submission').item.json['Question ? (English only)'] }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "9f339446-9cfd-44f6-a7a9-efe5a1d5da89",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RqpAxoGqv3zH9Gua",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json['E-mai address '] }}",
+        "subject": "Your Question Answer",
+        "emailType": "text",
+        "message": "=Hi {{ $('On form submission').item.json['Name?'] }},\n\nThank you for your question!\n\nYour Question: {{ $('On form submission').item.json['Question ? (English only)'] }}\n\nAnswer: {{ $('HTTP Request').item.json.choices[0].message.content }}\n\nRegards,\nAI Assistant",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "b833c941-96fc-4be0-8a0e-1fe6495c91f1",
+      "name": "Send a message",
+      "webhookId": "71eee723-f678-4112-8f0c-1df8add8f61e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qHx5Oo6AbRJaj1fX",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1385a17a-ccc2-4863-8793-2908d8c0341d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6037157821513cd5cff1553608bd704e4be7c04b1a83b66df4f2b34b08fae371"
+  },
+  "nodeGroups": [],
+  "id": "xM5ga1uAF52ftpiP",
+  "tags": []
+}
